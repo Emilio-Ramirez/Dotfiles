@@ -12,3 +12,9 @@ spicetify/config-xpui.ini
 spicetify/Backup
 spicetify/Extracted
 fish/fishd.tmp.*
+
+# secrets (Sentry tokens etc.) — never commit
+vivanco/
+*.env
+# empty temp files fish leaves behind when saving universal variables
+fish/fish_variables?*

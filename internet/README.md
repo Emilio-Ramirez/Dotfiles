@@ -1,5 +1,7 @@
 # Red de Casa — Diagnóstico y Registro
 
+> **2026-11: the network changed.** The router is now an ASUS ZenWiFi XD6 mesh (`192.168.50.x`). Access, SSH and setup: [ROUTER.md](ROUTER.md). The measurements below are from the old TP-Link/Deco setup.
+
 Registro técnico de la red doméstica (SSID **Enzo y su Familia**).
 Creado el **2026-08-24** a raíz de lag en League of Legends por WiFi.
 
