@@ -1,0 +1,38 @@
+{
+    "global": { "show_in_menu_bar": false },
+    "profiles": [
+        {
+            "complex_modifications": {
+                "rules": [
+                    {
+                        "description": "Page Down → toggle LG TV between HDMI_1 and HDMI_2",
+                        "manipulators": [
+                            {
+                                "from": { "key_code": "page_down" },
+                                "to": [{ "shell_command": "/Users/emilio/.config/karabiner/scripts/tv-toggle.sh" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "End → switch input source (DEBUG: logs + Ctrl+Space)",
+                        "manipulators": [
+                            {
+                                "from": { "key_code": "end" },
+                                "to": [
+                                    { "shell_command": "/bin/date '+%H:%M:%S END pressed' >> /private/tmp/claude-501/-Users-emilio/54b1a96a-e272-4b88-b7e4-8daae6618029/scratchpad/endtest.log" },
+                                    { "key_code": "spacebar", "modifiers": ["left_control"] }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "name": "Default profile",
+            "selected": true,
+            "simple_modifications": [],
+            "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
+        }
+    ]
+}

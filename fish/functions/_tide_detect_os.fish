@@ -10,9 +10,8 @@ function _tide_detect_os
             printf %s\n  FFFFFF 00CCFF # https://answers.microsoft.com/en-us/windows/forum/all/what-is-the-official-windows-8-blue-rgb-or-hex/fd57144b-f69b-42d8-8c21-6ca911646e44
         case linux
             if test (uname -o) = Android
-                echo ﲎ # This character is evil and messes up code display, so it's put on its own line
                 # https://developer.android.com/distribute/marketing-tools/brand-guidelines
-                printf %s\n 3DDC84 3C3F41 # fg is from above link, bg is from Android Studio default dark theme
+                printf %s\n  3DDC84 3C3F41 # fg is from above link, bg is from Android Studio default dark theme
             else
                 _tide_detect_os_linux_cases /etc/os-release ID ||
                     _tide_detect_os_linux_cases /etc/os-release ID_LIKE ||
@@ -37,6 +36,8 @@ function _tide_detect_os_linux_cases -a file key
             printf %s\n  FFFFFF 0D597F # from alpine logo
         case arch
             printf %s\n  1793D1 4D4D4D # from arch wiki header
+        case cachyos
+            printf %s\n  1DC7B5 4D4D4D # from CachyOS icon color scheme
         case centos
             printf %s\n  000000 D4D4D4 # https://wiki.centos.org/ArtWork/Brand/Logo, monochromatic
         case debian
@@ -67,6 +68,8 @@ function _tide_detect_os_linux_cases -a file key
             printf %s\n  $defaultColor # Can't find colors, and they are rebranding anyway
         case slackware
             printf %s\n  $defaultColor # Doesn't really have a logo, and the colors are too close to PWD blue anyway
+        case solus
+            printf %s\n  F5F5F5 4C5263 # https://getsol.us/branding/
         case ubuntu
             printf %s\n  E95420 D4D4D4 # https://design.ubuntu.com/brand/
         case void

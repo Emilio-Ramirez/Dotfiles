@@ -4,7 +4,7 @@ Estado del stack de ventanas desde el 2026-10-21 (macOS 27.0.1 "Golden Gate", Ap
 
 | Herramienta | Versión | Origen |
 |---|---|---|
-| yabai | v7.1.27 (fork macOS 27) | tap `venuscrazy/yabai` |
+| yabai | v7.1.28-macos27.5 (fork macOS 27) | tap `aryanmendpara/yabai` |
 | borders (JankyBorders) | v1.9.0 | tap `felixkratz/formulae` |
 | skhd | v0.3.9 | sin cambios, sigue el de siempre |
 
@@ -17,8 +17,13 @@ rechaza major 27, y el Dock ya no auto-carga el scripting addition. El fork
 repo [VenusCrazy/yabai](https://github.com/VenusCrazy/yabai)) parchea las tres cosas.
 
 ```sh
-brew install venuscrazy/yabai/yabai
+brew install aryanmendpara/yabai/yabai
 ```
+
+Ojo: el tap original `venuscrazy/yabai` murió; el fork sigue en `aryanmendpara/yabai`.
+Homebrew ahora exige confiar el tap (`brew trust aryanmendpara/yabai`) — mientras un tap
+está sin confiar, **`brew outdated` lo ignora en silencio**, así que las actualizaciones
+del fork no aparecen solas: revisar el tap a mano de vez en cuando.
 
 Cuando el upstream soporte macOS 27: desinstalar, untap, e instalar
 `asmvik/formulae/yabai` (habrá que re-otorgar Accesibilidad y regenerar el sudoers).
@@ -70,11 +75,21 @@ Como el Dock ya no lo auto-carga, hay dos piezas:
 - Logs del servicio: `/tmp/yabai_emilio.err.log` y `.out.log`.
 - **Borde fantasma de borders sobre espacio vacío**: es una app oculta con ⌘H
   (pasó con Mail). Des-ocultar la app lo "atrapa"; cerrarla o des-ocultarla lo quita.
+- **Hueco fantasma en el mosaico tras "cerrar" una app** (pasó con Spotify, 2026-12-10):
+  cerrar la ventana no cierra la app, y yabai nunca recibe el evento de destrucción —
+  la ventana sigue tiled con `is-visible: false`. Remedio: salir de la app de verdad
+  (⌘Q / `osascript -e 'quit app "X"'`), o reiniciar yabai con
+  `launchctl kickstart -k gui/501/com.asmvik.yabai`. Apps Electron/Chromium son las típicas.
 - Launch agent viejo `~/Library/LaunchAgents/com.koekeishiya.yabai.plist`
   (dic 2024): borrar si sigue ahí — compite con `com.asmvik.yabai.plist` al login.
 
 ## Historial
 
+- **2026-12-10**: yabai 7.1.27 → 7.1.28-macos27.5 ("allow space commands during
+  mission control" — arregla hotkeys fallando alrededor de cambios de espacio).
+  El tap `venuscrazy/yabai` desapareció; desinstalar + `brew trust aryanmendpara/yabai`
+  + instalar desde ahí. Sudoers regenerado, Accesibilidad re-otorgada, borrado el
+  launch agent viejo `com.koekeishiya.yabai.plist`.
 - **2026-10-21**: migración a macOS 27. yabai 7.1.5 → fork 7.1.27 (requirió
   actualizar Command Line Tools a Xcode 27.0); borders 1.6.0 → 1.9.0
   (`brew trust --formula felixkratz/formulae/borders` porque el tap estaba sin

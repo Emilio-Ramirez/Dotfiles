@@ -31,7 +31,7 @@ ZenWiFi XD6 node, 1F        192.168.50.122 MAC 10:7C:61:29:BA:10   (2.4 GHz radi
 | Model / firmware | ZenWiFi XD6 (`RT-AX82_XD6`), 3.0.0.4.388_25572 |
 | LAN | `192.168.50.0/24`, DHCP `.2`–`.254`, lease 24 h |
 | WiFi 2.4 GHz | `Enzo y su Familia`, WPA2-AES, **auto channel** (was 9 on 2026-11-18; it moves) |
-| WiFi 5 GHz | `Enzo y su Familia_5G`, auto channel (124, 160 MHz on 2026-11-18) |
+| WiFi 5 GHz | `Enzo y su Familia_5G`, **fixed at channel 149, 80 MHz** since 2026-11-19 (was auto: DFS ch 124 at 160 MHz, which the Mac could not see) |
 | Smart Connect | off (the two bands are separate networks) |
 | Remote web access from the internet | off |
 | Auto firmware update | off (it checks, but does not install) |
@@ -113,8 +113,39 @@ Change settings over SSH only if you know the key name. `nvram set …; nvram co
   (~360 times). Probably smart plugs or bulbs. It is harmless, but it is most of what fills the log.
 - The Pi stays on the 1F node (`…BA:11`) and rode out the router reboot.
 
+## Log review 2026-11-21 (Pi copy, Nov 18 22:38 → Nov 21 22:06)
+
+- **The internet link to Telmex never dropped.** There were no WAN events, and the router has run without a
+  reboot since Nov 18 22:19.
+- **5 GHz has stayed on channel 149** since the fix. Now 8 devices are on 5 GHz and 15 on 2.4 GHz (before the fix
+  it was 3 and 23).
+- **2.4 GHz is still noisy.** There were 18 "tx pkt delay suddenly jump" events in 3 days, and auto channel moved
+  2.4 GHz from 1 back to 9.
+- **The worst device is the `HS100` smart plug** (TP-Link, `68:ff:7b:c5:0a:a4`, .121). It dropped and rejoined
+  816 times in 3 days, about every 5 minutes, with weak signal (around -78 dBm). It is the previously unidentified
+  noisy device. Fix: move it or the mesh unit closer, or leave it unplugged if it isn't used. The other
+  noisy device, `7C:F6:66:00:33:0B`, did not appear again.
+- Phones and watches drop a few dozen times a day; that is normal for phones going to sleep.
+- **Pi:** no reboots since Nov 17. It dropped off the WiFi 3 times, and each time came back in under 2 minutes on
+  its own:
+  - Nov 19 07:24, the planned 5 GHz change;
+  - Nov 20 14:47, recovered by net-watchdog plus wifi-kick;
+  - Nov 21 12:52, a short drop.
+- The 10–57 minute gaps in the Pi's copy of the log were quiet periods, not outages: the Pi's journal shows no
+  disconnect at those times.
+
 ## Pending, by choice
 
+- ~~Move 5 GHz off channel 124/160~~ **Done 2026-11-19 07:30.** Root cause of "internet slow / hanging":
+  auto channel had put 5 GHz on radar (DFS) channel 124 at 160 MHz. The Mac could not see `_5G` at all, so it
+  and 23 other devices crowded onto 2.4 GHz. Set over SSH with
+  `nvram set wl1_chanspec=149/80 wl1_bw=3 wl1_bw_160=0 wl1_acs_dfs=0; nvram commit; service restart_wireless`
+  (before: `wl1_chanspec=0 wl1_bw=0 wl1_bw_160=1 wl1_acs_dfs=1`). WiFi was out ~22 s; the 1F node and the Pi
+  reconnected on their own, and 2.4 GHz picked ch 1 on restart. The Mac had to join `_5G` from the WiFi menu
+  (`networksetup` gave error -3900). Result for the Mac on 5 GHz, 864 Mbps:
+  router 98–142 → **3.7 ms**, Google 75 → **13 ms**, no loss.
+  **If it gets slow again:** check the Mac is on `_5G`: `system_profiler SPAirPortDataType | grep Channel`
+  should say 5GHz.
 - **Fix the 2.4 GHz channel to 1, 6 or 11** (at 20 MHz). Auto channel keeps moving, and that is what drops the
   Pi and smart-home devices. The decision was to leave it on auto until it causes another failure (see
   `~/Development/pizero/TROUBLESHOOTING.md`).
